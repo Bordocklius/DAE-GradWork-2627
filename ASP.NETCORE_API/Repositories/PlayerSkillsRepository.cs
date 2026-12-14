@@ -12,7 +12,8 @@ namespace ASP.NETCORE_API.Repositories
 
         public async Task<PlayerSkill?> GetPlayerSkillAsync(int playerId, int skillId)
         {
-            return await _dbContext.PlayerSkills.FirstOrDefaultAsync(ps => ps.PlayerId == playerId && ps.SkillId == skillId);
+            return await _dbContext.PlayerSkills                
+                .FirstOrDefaultAsync(ps => ps.PlayerId == playerId && ps.SkillId == skillId);
         }
 
         public async Task CreatePlayerSkillAsync(PlayerSkill playerSkill)

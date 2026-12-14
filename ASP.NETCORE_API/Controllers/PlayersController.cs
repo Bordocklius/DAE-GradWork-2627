@@ -1,8 +1,10 @@
 ﻿using ASP.NETCORE_API.DTOs;
+using ASP.NETCORE_API.Middleware;
 using ASP.NETCORE_API.Models;
 using ASP.NETCORE_API.Repositories;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Diagnostics;
 
 namespace ASP.NETCORE_API.Controllers
 {
@@ -26,7 +28,19 @@ namespace ASP.NETCORE_API.Controllers
         [HttpGet("{playerId}/skills")]
         public async Task<ActionResult<PlayerStatsDTO>> GetPlayerSkillsAsync(int playerId)
         {
-            Player? player = await _playersRepository.GetPlayerByIdAsync(playerId);
+            Stopwatch stopwatch = Stopwatch.StartNew();
+            Player? player = await HttpContext.MeasureDbAsync("db_player", () => _playersRepository.GetPlayerByIdAsync(playerId));
+
+            //try
+            //{
+            //    player = await _playersRepository.GetPlayerByIdAsync(playerId);
+            //}
+            //finally
+            //{
+            //    stopwatch.Stop();
+
+            //    HttpContext.Items[RequestTimingMiddleware.DbDurationKey] = stopwatch.Elapsed.TotalMilliseconds;
+            //}
 
             if (player == null)
                 return NotFound();
@@ -62,12 +76,12 @@ namespace ASP.NETCORE_API.Controllers
         [HttpGet("{playerId}/skills/{skillId}")]
         public async Task<ActionResult<PlayerSkillDTO>> GetPlayerSkillAsync(int playerId, int skillId)
         {
-            Player? player = await _playersRepository.GetPlayerByIdAsync(playerId);
+            Player? player = await HttpContext.MeasureDbAsync("db_player", () => _playersRepository.GetPlayerByIdAsync(playerId));
 
             if (player == null)
                 return NotFound();
 
-            PlayerSkill? playerSkill = await _playerSkillsRepository.GetPlayerSkillAsync(playerId, skillId);
+            PlayerSkill? playerSkill = await HttpContext.MeasureDbAsync("db_playerSkill", () => _playerSkillsRepository.GetPlayerSkillAsync(playerId, skillId));
             if (playerSkill == null)
                 return NotFound("Player does not have the associated skill");
 
@@ -88,13 +102,13 @@ namespace ASP.NETCORE_API.Controllers
         [HttpPut("{playerId}/skills/{skillId}")]
         public async Task<ActionResult<PlayerSkillDTO>> UpdatePlayerSkill(int playerId, int skillId, [FromBody] int xpGained)
         {
-            Player? player = await _playersRepository.GetPlayerByIdAsync(playerId);
+            Player? player = await HttpContext.MeasureDbAsync("db_player", () => _playersRepository.GetPlayerByIdAsync(playerId));
 
             if (player == null)
                 return NotFound();
 
-            PlayerSkill? playerSkill = await _playerSkillsRepository.GetPlayerSkillAsync(playerId, skillId);
-            Skill? skill = await _skillsRepository.GetSkillAsync(skillId);
+            PlayerSkill? playerSkill = await HttpContext.MeasureDbAsync("db_playerSkill", () => _playerSkillsRepository.GetPlayerSkillAsync(playerId, skillId));
+            Skill? skill = await HttpContext.MeasureDbAsync("db_skill", () => _skillsRepository.GetSkillAsync(skillId));
             if (skill == null)
                 return NotFound("This skill does not exist");
 
@@ -109,7 +123,7 @@ namespace ASP.NETCORE_API.Controllers
                     XPForNextLevel = skill.XPPerLevel
                 };
 
-                await _playerSkillsRepository.CreatePlayerSkillAsync(playerSkill);
+                await HttpContext.MeasureDbAsync("db_playerSkill", () => _playerSkillsRepository.CreatePlayerSkillAsync(playerSkill));
             }
             else
             {
@@ -120,7 +134,7 @@ namespace ASP.NETCORE_API.Controllers
                     playerSkill.XPForNextLevel += skill.XPPerLevel;
                 }
 
-                await _playerSkillsRepository.UpdatePlayerSkillAsync(playerSkill);
+                await HttpContext.MeasureDbAsync("db_playerSkill", () => _playerSkillsRepository.UpdatePlayerSkillAsync(playerSkill));
             }
 
             PlayerSkillHistory history = new()
@@ -130,7 +144,7 @@ namespace ASP.NETCORE_API.Controllers
                 OccurredAt = DateTime.UtcNow
             };
 
-            await _playerSkillHistoriesRepository.CreatePlayerSkillHistoryAsync(history);
+            await HttpContext.MeasureDbAsync("db_playerSkill", () => _playerSkillHistoriesRepository.CreatePlayerSkillHistoryAsync(history));
 
             PlayerSkillDTO updatedSkillDTO = new()
             {

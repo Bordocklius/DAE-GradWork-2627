@@ -1,4 +1,5 @@
 using ASP.NETCORE_API.Data;
+using ASP.NETCORE_API.Middleware;
 using ASP.NETCORE_API.Repositories;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
@@ -57,6 +58,8 @@ namespace ASP.NETCORE_API
 
 
             app.MapControllers();
+
+            app.UseMiddleware<RequestTimingMiddleware>();
 
             app.Run();
         }

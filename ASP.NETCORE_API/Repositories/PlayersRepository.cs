@@ -17,7 +17,10 @@ namespace ASP.NETCORE_API.Repositories
 
         public async Task<Player?> GetPlayerByIdAsync(int id)
         {
-            return await _dbContext.Players.FirstOrDefaultAsync(p => p.PlayerId == id);
+            return await _dbContext.Players
+                .Include(p => p.PlayerSkills)
+                .ThenInclude(ps => ps.Skill)
+                .FirstOrDefaultAsync(p => p.PlayerId == id);
         }
     }
 }
