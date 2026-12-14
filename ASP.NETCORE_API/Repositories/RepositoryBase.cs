@@ -11,7 +11,7 @@ namespace ASP.NETCORE_API.Repositories
             _dbContext = context;
         }
 
-        public async Task SaveChanges()
+        public async Task SaveChangesAsync()
         {
             await _dbContext.SaveChangesAsync();
         }
