@@ -99,7 +99,7 @@ namespace ASP.NETCORE_API.Controllers
             return requestedDTO;
         }
 
-        [HttpPut("{playerId}/skills/{skillId}")]
+        [HttpPost("{playerId}/skills/{skillId}")]
         public async Task<ActionResult<PlayerSkillDTO>> UpdatePlayerSkill(int playerId, int skillId, [FromBody] int xpGained)
         {
             Player? player = await HttpContext.MeasureDbAsync("db_player", () => _playersRepository.GetPlayerByIdAsync(playerId));
