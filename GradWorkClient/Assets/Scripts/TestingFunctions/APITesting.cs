@@ -2,6 +2,8 @@
 using GradWork.NetworkBackend;
 using GradWork.NetworkBackend.DTOs;
 using Newtonsoft.Json;
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading.Tasks;
@@ -13,14 +15,17 @@ namespace GradWork.Testing
     public class APITesting : MonoBehaviour
     {
         public const string APINAME = "ASP.NET_CORE";
+        public const string GETWORKLOADNAME = "GETWORKLOAD";
+        public const string POSTWORKLOADNAME = "POSTWORLOAD";
+
         private readonly string _jsonAppType = "application/json";
         public string BaseUrl = "https://localhost:7267/api";
         public BenchmarkCollector BenchmarkCollector;
 
         public int WarmupRequestsAmount = 100;
         public int TestRequestsAmount = 1000;
-        public Vector2 PlayerRange = new(1, 5);
-        public Vector2 SkillRange = new(1, 6);
+        public Vector2Int PlayerRange = new(1, 5);
+        public Vector2Int SkillRange = new(1, 6);
 
         public async void TestStaticBenchmark()
         {
@@ -190,5 +195,165 @@ namespace GradWork.Testing
             return playerStatsDTO;
         }
 
+        public async void TestGetPlayerSkill()
+        {
+            PlayerSkillDTO obj = await GetPlayerSkillAsync(1, 1);
+            UnityEngine.Debug.Log("Tested player get skills");
+        }
+
+        public async Task<PlayerSkillDTO> GetPlayerSkillAsync(int playerId, int skillId, int requestNumber = 0)
+        {
+            PlayerSkillDTO playerSkillDTO = null;
+            string endpoint = $"/players/{playerId}/skills/{skillId}";
+            string url = BaseUrl + endpoint;
+            using UnityWebRequest request = UnityWebRequest.Get(url);
+
+            RequestMeasurement measurement = new()
+            {
+                API = APINAME,
+                Endpoint = endpoint,
+                Method = "GET",
+                RequestNumber = requestNumber,
+            };
+
+            Stopwatch totalTimer = Stopwatch.StartNew();
+            await request.SendWebRequest();
+            totalTimer.Stop();
+
+            measurement.EndToEndMs = totalTimer.Elapsed.TotalMilliseconds;
+            measurement.StatusCode = request.responseCode;
+            measurement.Success = request.result == UnityWebRequest.Result.Success;
+            measurement.ResponseBytes = request.downloadedBytes;
+
+            if (request.result != UnityWebRequest.Result.Success)
+            {
+                UnityEngine.Debug.LogError("Getting player skill response failed: " + request.error);
+            }
+            else if (request.result == UnityWebRequest.Result.Success)
+            {
+                string serverTiming = request.GetResponseHeader("Server-Timing");
+                Dictionary<string, double> timings = ServerTimingParser.Parse(serverTiming);
+                if (timings.TryGetValue("app", out double apiTime))
+                    measurement.APIProcessingMs = apiTime;
+
+                foreach (var timing in timings)
+                {
+                    if (timing.Key.StartsWith("db"))
+                        measurement.DatabaseTimingsMs.Add(timing.Key, timing.Value);
+                }
+
+                Stopwatch readTime = Stopwatch.StartNew();
+                string json = request.downloadHandler.text;
+                playerSkillDTO = JsonConvert.DeserializeObject<PlayerSkillDTO>(json);
+                readTime.Stop();
+                measurement.ResponseReadMs = readTime.Elapsed.TotalMilliseconds;
+            }
+
+            BenchmarkCollector.AddMeasurement(measurement);
+            return playerSkillDTO;
+        }       
+
+        public async Task RunRequestsAsync(int amount, Func<int, Task> sendRequest)
+        {
+            if(amount <= 0)
+            {
+                UnityEngine.Debug.LogError("No amount specified");
+                return;
+            }
+
+            for(int requestNumber = 1; requestNumber <= amount; requestNumber++)
+            {
+                await sendRequest(requestNumber);
+            }               
+        }
+
+        public async void RunWarmup()
+        {
+            UnityEngine.Debug.Log("Starting warmup..");
+
+            UnityEngine.Debug.Log("Running Post skill update warmup..");
+            await RunRequestsAsync
+                (
+                    WarmupRequestsAmount,
+                    async requestNumber =>
+                    {
+                        await UpdatePlayerSkillAsync(playerId: 1, skillId: 1, xpGained: 10, requestNumber: requestNumber);
+                    }
+                );
+
+            UnityEngine.Debug.Log("Running get player skills warmup..");
+            await RunRequestsAsync
+                (
+                    WarmupRequestsAmount,
+                    async requestNumber =>
+                    {
+                        await GetPlayerSkillsAsync(playerId: 1, requestNumber: requestNumber);
+                    }
+                );
+
+            UnityEngine.Debug.Log("Running get player skill warmup..");
+            await RunRequestsAsync
+                (
+                    WarmupRequestsAmount,
+                    async requestNumber =>
+                    {
+                        await GetPlayerSkillAsync(playerId: 1, skillId: 1, requestNumber: requestNumber); 
+                    }
+                );            
+
+            UnityEngine.Debug.Log("Warmup complete.. exporting..");
+            string filename = $"{APINAME}_Warmup.csv";
+            BenchmarkCollector.ExportToCSV(filename);
+            UnityEngine.Debug.Log("Finished!");
+        }
+
+        public async void RunGetWorkload()
+        {
+            UnityEngine.Debug.Log("Starting GET requests workload..");
+            UnityEngine.Debug.Log("Running get player skills..");
+
+            await RunRequestsAsync
+                (
+                    TestRequestsAmount / 2,
+                    async requestNumber =>
+                    {
+                        await GetPlayerSkillsAsync(playerId: UnityEngine.Random.Range(PlayerRange.x, PlayerRange.y + 1), requestNumber: requestNumber);
+                    }
+                );
+
+            UnityEngine.Debug.Log("Running get player skill..");
+            await RunRequestsAsync
+                (
+                    TestRequestsAmount / 2,
+                    async requestNumber =>
+                    {
+                        await GetPlayerSkillAsync(playerId: UnityEngine.Random.Range(PlayerRange.x, PlayerRange.y + 1), skillId: UnityEngine.Random.Range(SkillRange.x, SkillRange.y + 1), requestNumber: requestNumber);
+                    }
+                );
+
+            UnityEngine.Debug.Log("GET workload complete.. exporting..");
+            string filename = $"{APINAME}_{GETWORKLOADNAME}.csv";
+            BenchmarkCollector.ExportToCSV(filename);
+            UnityEngine.Debug.Log("Finished!");
+        }
+
+        public async void RunPostWorkload()
+        {
+            UnityEngine.Debug.Log("Starting POST requests workload..");
+            UnityEngine.Debug.Log("Running Post skill update..");
+            await RunRequestsAsync
+                (
+                    TestRequestsAmount,
+                    async requestNumber =>
+                    {
+                        await UpdatePlayerSkillAsync(playerId: UnityEngine.Random.Range(PlayerRange.x, PlayerRange.y + 1), skillId: UnityEngine.Random.Range(SkillRange.x, SkillRange.y + 1), xpGained: UnityEngine.Random.Range(0, 100), requestNumber: requestNumber);
+                    }
+                );
+
+            UnityEngine.Debug.Log("POST workload complete.. exporting..");
+            string filename = $"{APINAME}_{POSTWORKLOADNAME}.csv";
+            BenchmarkCollector.ExportToCSV(filename);
+            UnityEngine.Debug.Log("Finished!");
+        }
     }
 }

@@ -37,7 +37,6 @@ namespace GradWork.NetworkBackend
             // Header
             List<string> headers = new()
             {
-                "RunID",
                 "API",
                 "Endpoint",
                 "Method",
@@ -59,8 +58,7 @@ namespace GradWork.NetworkBackend
             foreach (RequestMeasurement m in _measurements)
             {
                 List<string> row = new()
-            {
-                EscapeCsv(m.RunId),
+            {                
                 EscapeCsv(m.API),
                 EscapeCsv(m.Endpoint),
                 EscapeCsv(m.Method),
