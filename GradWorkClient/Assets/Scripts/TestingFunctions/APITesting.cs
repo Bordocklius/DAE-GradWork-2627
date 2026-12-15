@@ -27,6 +27,8 @@ namespace GradWork.Testing
         public Vector2Int PlayerRange = new(1, 5);
         public Vector2Int SkillRange = new(1, 6);
 
+        private bool _isRunning = false;
+
         public async void TestStaticBenchmark()
         {
             string endpoint = "/benchmark/static";
@@ -269,6 +271,14 @@ namespace GradWork.Testing
 
         public async void RunWarmup()
         {
+            if(_isRunning)
+            {
+                UnityEngine.Debug.Log("Warmup is already running..");
+                return;
+            }
+
+            _isRunning = true;
+
             UnityEngine.Debug.Log("Starting warmup..");
 
             UnityEngine.Debug.Log("Running Post skill update warmup..");
@@ -305,10 +315,18 @@ namespace GradWork.Testing
             string filename = $"{APINAME}_Warmup.csv";
             BenchmarkCollector.ExportToCSV(filename);
             UnityEngine.Debug.Log("Finished!");
+            _isRunning = false;
         }
 
         public async void RunGetWorkload()
         {
+            if (_isRunning)
+            {
+                UnityEngine.Debug.Log("Get workload is already running..");
+                return;
+            }
+            _isRunning = true;
+
             UnityEngine.Debug.Log("Starting GET requests workload..");
             UnityEngine.Debug.Log("Running get player skills..");
 
@@ -335,10 +353,19 @@ namespace GradWork.Testing
             string filename = $"{APINAME}_{GETWORKLOADNAME}.csv";
             BenchmarkCollector.ExportToCSV(filename);
             UnityEngine.Debug.Log("Finished!");
+            _isRunning = false;
         }
 
         public async void RunPostWorkload()
         {
+            if (_isRunning)
+            {
+                UnityEngine.Debug.Log("Post workload is already running..");
+                return;
+            }
+
+            _isRunning = true;
+
             UnityEngine.Debug.Log("Starting POST requests workload..");
             UnityEngine.Debug.Log("Running Post skill update..");
             await RunRequestsAsync
@@ -354,6 +381,7 @@ namespace GradWork.Testing
             string filename = $"{APINAME}_{POSTWORKLOADNAME}.csv";
             BenchmarkCollector.ExportToCSV(filename);
             UnityEngine.Debug.Log("Finished!");
+            _isRunning = false;
         }
     }
 }
