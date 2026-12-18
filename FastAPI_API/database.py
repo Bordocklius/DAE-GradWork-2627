@@ -1,6 +1,7 @@
 from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import Session, sessionmaker
+from typing import Generator
 
 odbc_string = (
     "DRIVER={ODBC Driver 18 for SQL Server};"
@@ -23,3 +24,11 @@ SessionLocal = sessionmaker(
     autoflush=False,
     expire_on_commit=False
 )
+
+def get_db() -> Generator[Session, None, None]:
+    db = SessionLocal()
+
+    try:
+        yield db
+    finally:
+        db.close()
