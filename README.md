@@ -11,6 +11,16 @@ There are various projects in this repository:
 
 # ASP.NET CORE API & Database
 This project will need to be ran first, as it contains the models & migrations to set up the needed database using Entity framework core on a MSSQL localDb.
+In the appsettings.json file, change the dbconnection string to your local instance of an MSSQL localDB
+```
+"dbconnection": "Data Source=LOCALDBINSTANCEHERE;Database=DATABASENAMEHERE;Integrated Security=True;Persist Security Info=False;Pooling=False;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Application Name=\"SQL Server Management Studio\";Command Timeout=0"
+```
+If that is set up correctly, you can then run an Entity Framework migration using the package manager console:
+```
+Update-Database
+```
+
+The datasbase tables should now be set up correctly to run the project. You can now create a build of the project or run it inside the visual studio editor.
 
 # FastAPI 
 To run this project, you will need to create a virtual python environment first:
@@ -29,6 +39,18 @@ source venv/bin/activate
 Once activated, you should be able to install the requirements using the requirements.txt file:
 ```
 pip install -r requirements.txt
+```
+
+Just like in the ASP project, in the database.py file, change the connection string to match your setup:
+```
+odbc_string = (
+    "DRIVER={ODBC Driver 18 for SQL Server};"
+    "SERVER=LOCALDBINSTANCEHERE;"
+    "DATABASE=DATABASENAMEHERE;"
+    "Trusted_Connection=yes;"
+    "Encrypt=yes;"
+    "TrustServerCertificate=no;"
+)
 ```
 
 In the activated environment, you can then run the project via uvicorn:
