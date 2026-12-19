@@ -123,7 +123,7 @@ namespace ASP.NETCORE_API.Controllers
                     XPForNextLevel = skill.XPPerLevel
                 };
 
-                await HttpContext.MeasureDbAsync("db_playerSkill", () => _playerSkillsRepository.CreatePlayerSkillAsync(playerSkill));
+                await HttpContext.MeasureDbAsync("db_playerSkillCreate", () => _playerSkillsRepository.CreatePlayerSkillAsync(playerSkill));
             }
             else
             {
@@ -134,7 +134,7 @@ namespace ASP.NETCORE_API.Controllers
                     playerSkill.XPForNextLevel += skill.XPPerLevel;
                 }
 
-                await HttpContext.MeasureDbAsync("db_playerSkill", () => _playerSkillsRepository.UpdatePlayerSkillAsync(playerSkill));
+                await HttpContext.MeasureDbAsync("db_playerSkillUpdate", () => _playerSkillsRepository.UpdatePlayerSkillAsync(playerSkill));
             }
 
             PlayerSkillHistory history = new()
@@ -144,7 +144,7 @@ namespace ASP.NETCORE_API.Controllers
                 OccurredAt = DateTime.UtcNow
             };
 
-            await HttpContext.MeasureDbAsync("db_playerSkill", () => _playerSkillHistoriesRepository.CreatePlayerSkillHistoryAsync(history));
+            await HttpContext.MeasureDbAsync("db_playerSkillHistory", () => _playerSkillHistoriesRepository.CreatePlayerSkillHistoryAsync(history));
 
             PlayerSkillDTO updatedSkillDTO = new()
             {
