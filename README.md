@@ -34,6 +34,6 @@ pip install -r requirements.txt
 In the activated environment, you can then run the project via uvicorn:
 ```
 # Use --reload if you intend to make changes while the API is running
-# Use -- host 0.0.0.0 if you want to enable local network access
+# Use --host 0.0.0.0 if you want to enable local network access
 uvicorn main:app 
 ```
