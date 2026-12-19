@@ -13,7 +13,7 @@ namespace GradWork.Testing
 {
     public class APITesting : MonoBehaviour
     {
-        public const string APINAME = "ASP.NET_CORE";
+        public string APINAME = "ASP.NET_CORE";
         public const string GETWORKLOADNAME = "GETWORKLOAD";
         public const string POSTWORKLOADNAME = "POSTWORLOAD";
 
