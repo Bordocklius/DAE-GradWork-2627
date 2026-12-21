@@ -25,12 +25,13 @@ fastify.register(
     require('./middleware/request_timings')
 );
 
-// Automatically register routes
-fastify.register(AutoLoad, {
-    dir: path.join(__dirname, 'routes'),
-    options: {
-        prefix: '/api/benchmark'
-    }
+// Register routes
+fastify.register(require('./routes/static.routes'), {
+  prefix: '/api/benchmark'
+});
+
+fastify.register(require('./routes/players.routes'), {
+  prefix: '/api/players'
 });
 
 // Register Swagger UI

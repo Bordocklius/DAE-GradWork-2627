@@ -6,6 +6,11 @@ async function requestTiming(fastify) {
         request.startTime = process.hrtime.bigint();
     });
 
+    fastify.addHook('onRequest', async (request, reply) => {
+        request.startTime = process.hrtime.bigint();
+        request.dbTimings = [];
+    });
+
     fastify.addHook('onSend', async (request, reply, payload) => {
 
         const endTime = process.hrtime.bigint();
