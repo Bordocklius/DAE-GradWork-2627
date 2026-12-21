@@ -1,0 +1,32 @@
+{
+  "name": "fastify_api",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "node --watch src/app.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@fastify/autoload": "^6.6.0",
+    "@fastify/swagger": "^9.10.0",
+    "@fastify/swagger-ui": "^6.1.5",
+    "dotenv": "^18.0.10",
+    "fastify": "^5.12.10",
+    "fastify-plugin": "^6.0.1",
+    "msnodesqlv8": "^6.3.1",
+    "sequelize": "^6.37.8"
+  },
+  "overrides": {
+    "sequelize": {
+      "uuid": "^11.1.1"
+    }
+  },
+  "allowScripts": {
+    "msnodesqlv8@6.3.1": true
+  }
+}
