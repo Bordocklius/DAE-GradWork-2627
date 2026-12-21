@@ -58,6 +58,8 @@ def get_player_skills(
     # Convert PlayerSkill entities to DTOs
     player_skills = [
         PlayerSkillDTO(
+            player_id=skill.player_id,
+            username=player.user_name,
             skill_id=skill.skill_id,
             skill_name=skill.skill.skill_name if skill.skill else None,
             current_level=skill.current_level,

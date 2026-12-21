@@ -32,7 +32,23 @@ async function getPlayerWithSkills(playerId) {
     });
 }
 
+async function getPlayerSkillRecord(playerId, skillId) {
+    return await PlayerSkill.findOne({
+        include: [
+            { 
+                model: Skill, 
+                as: 'skill', 
+                required: false 
+            }
+        ],
+        where: {
+            playerId,
+            skillId
+        }
+    });
+}
 
 module.exports = {
-    getPlayerWithSkills
+    getPlayerWithSkills,
+    getPlayerSkillRecord
 };

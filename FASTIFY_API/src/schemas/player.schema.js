@@ -9,6 +9,8 @@ const PlayerSkillSchema = {
         'xpForNextLevel'
     ],
     properties: {
+        playerId: { type: 'integer' },
+        userName: { type: 'string' },
         skillId: { type: 'integer' },
         skillName: { type: 'string' },
         currentLevel: { type: 'integer' },

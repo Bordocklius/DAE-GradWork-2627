@@ -18,9 +18,14 @@ async function requestTiming(fastify) {
         const durationMs =
             Number(endTime - request.startTime) / 1_000_000;
 
+
+        const dbTimings = request.dbTimings
+            .map(({ name, durationMs }) => `${name}_dur=${durationMs.toFixed(3)}`)
+            .join('; ');
+
         reply.header(
             'Server-Timing',
-            `app_dur=${durationMs.toFixed(3)}`
+            [`app_dur=${durationMs.toFixed(3)}`, dbTimings].filter(Boolean).join('; ')
         );
 
         return payload;

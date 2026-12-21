@@ -7,7 +7,7 @@ module.exports = (sequelize) => sequelize.define(
             type: DataTypes.INTEGER,
             primaryKey: true,
             autoIncrement: true,
-            field: 'PlayerSkillHistoryId'
+            field: 'Id'
         },
         playerSkillId: {
             type: DataTypes.INTEGER,
@@ -22,11 +22,11 @@ module.exports = (sequelize) => sequelize.define(
         occuredAt: {
             type: DataTypes.DATE,
             allowNull: false,
-            field: 'OccuredAt'
+            field: 'OccurredAt'
         }
     },
     {
-        tableName: 'PlayerSkillHistory',
+        tableName: 'PlayerSkillHistories',
         timestamps: false,
         schema: 'dbo'
     }

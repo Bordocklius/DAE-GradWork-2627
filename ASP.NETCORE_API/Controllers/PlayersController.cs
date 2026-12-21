@@ -53,6 +53,8 @@ namespace ASP.NETCORE_API.Controllers
             {
                 PlayerSkillDTO dto = new()
                 {
+                    PlayerId = skill.PlayerId,
+                    UserName = player.UserName,
                     SkillId = skill.SkillId,
                     SkillName = skill.Skill?.SkillName,
                     CurrentLevel = skill.CurrentLevel,
