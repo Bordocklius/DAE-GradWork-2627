@@ -9,7 +9,7 @@ async function routes(fastify, opts) {
             schema: {                
                 body: {
                     type: 'integer',
-                    minimum: 1
+                    minimum: 0
                 }
             }
         }, 
