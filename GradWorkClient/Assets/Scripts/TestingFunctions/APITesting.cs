@@ -74,12 +74,13 @@ namespace GradWork.Testing
                 measurement.ResponseReadMs = readTime.Elapsed.TotalMilliseconds;
 
                 BenchmarkCollector.AddMeasurement(measurement);
+                UnityEngine.Debug.Log(json);
             }
         }
 
         public async void TestUpdatePlayerSkill()
         {
-            PlayerSkillDTO obj = await UpdatePlayerSkillAsync(1, 1, 10, 0);
+            PlayerSkillDTO obj = await UpdatePlayerSkillAsync(1002, 1, 10, 0);
             UnityEngine.Debug.Log("Tested player update");
         }
 
@@ -140,7 +141,7 @@ namespace GradWork.Testing
 
         public async void TestGetPlayerSkills()
         {
-            PlayerStatsDTO obj = await GetPlayerSkillsAsync(1);
+            PlayerStatsDTO obj = await GetPlayerSkillsAsync(1002);
             UnityEngine.Debug.Log("Tested player get skills");
         }
 
@@ -198,7 +199,7 @@ namespace GradWork.Testing
 
         public async void TestGetPlayerSkill()
         {
-            PlayerSkillDTO obj = await GetPlayerSkillAsync(1, 1);
+            PlayerSkillDTO obj = await GetPlayerSkillAsync(1002, 1);
             UnityEngine.Debug.Log("Tested player get skills");
         }
 
@@ -286,7 +287,7 @@ namespace GradWork.Testing
                     WarmupRequestsAmount,
                     async requestNumber =>
                     {
-                        await UpdatePlayerSkillAsync(playerId: 1, skillId: 1, xpGained: 10, requestNumber: requestNumber);
+                        await UpdatePlayerSkillAsync(playerId: 1002, skillId: 1, xpGained: 10, requestNumber: requestNumber);
                     }
                 );
 
@@ -296,7 +297,7 @@ namespace GradWork.Testing
                     WarmupRequestsAmount,
                     async requestNumber =>
                     {
-                        await GetPlayerSkillsAsync(playerId: 1, requestNumber: requestNumber);
+                        await GetPlayerSkillsAsync(playerId: 1002, requestNumber: requestNumber);
                     }
                 );
 
@@ -306,7 +307,7 @@ namespace GradWork.Testing
                     WarmupRequestsAmount,
                     async requestNumber =>
                     {
-                        await GetPlayerSkillAsync(playerId: 1, skillId: 1, requestNumber: requestNumber); 
+                        await GetPlayerSkillAsync(playerId: 1002, skillId: 1, requestNumber: requestNumber); 
                     }
                 );            
 
