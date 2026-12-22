@@ -1191,7 +1191,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GradWork.Testing.APITesting
   APINAME: FASTAPI
-  BaseUrl: http://localhost:8000/api
+  BaseUrl: http://192.168.1.175:8000/api
   BenchmarkCollector: {fileID: 894704992}
   WarmupRequestsAmount: 100
   TestRequestsAmount: 1000
@@ -4451,7 +4451,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GradWork.Testing.APITesting
   APINAME: FASTIFY
-  BaseUrl: http://localhost:5000/api
+  BaseUrl: http://192.168.1.175:5000/api
   BenchmarkCollector: {fileID: 894704992}
   WarmupRequestsAmount: 100
   TestRequestsAmount: 1000
