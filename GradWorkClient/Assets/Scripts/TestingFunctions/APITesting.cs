@@ -15,7 +15,7 @@ namespace GradWork.Testing
     {
         public string APINAME = "ASP.NET_CORE";
         public const string GETWORKLOADNAME = "GETWORKLOAD";
-        public const string POSTWORKLOADNAME = "POSTWORLOAD";
+        public const string POSTWORKLOADNAME = "POSTWORKLOAD";
 
         private readonly string _jsonAppType = "application/json";
         public string BaseUrl = "https://localhost:7267/api";
