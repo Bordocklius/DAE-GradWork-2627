@@ -4,6 +4,8 @@ namespace GradWork.NetworkBackend
 {
     public class RequestMeasurement
     {
+        public string RunId;
+        public string RunNumber;
         public string API;
         public string Endpoint;
         public string Method;

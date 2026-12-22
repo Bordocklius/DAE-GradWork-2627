@@ -278,6 +278,7 @@ namespace GradWork.Testing
             }
 
             _isRunning = true;
+            BenchmarkCollector.BeginRun(true);
 
             UnityEngine.Debug.Log("Starting warmup..");
 
@@ -325,7 +326,9 @@ namespace GradWork.Testing
                 UnityEngine.Debug.Log("Get workload is already running..");
                 return;
             }
+
             _isRunning = true;
+            BenchmarkCollector.BeginRun();
 
             UnityEngine.Debug.Log("Starting GET requests workload..");
             UnityEngine.Debug.Log("Running get player skills..");
@@ -365,6 +368,7 @@ namespace GradWork.Testing
             }
 
             _isRunning = true;
+            BenchmarkCollector.BeginRun();
 
             UnityEngine.Debug.Log("Starting POST requests workload..");
             UnityEngine.Debug.Log("Running Post skill update..");
@@ -379,6 +383,57 @@ namespace GradWork.Testing
 
             UnityEngine.Debug.Log("POST workload complete.. exporting..");
             string filename = $"{APINAME}_{POSTWORKLOADNAME}.csv";
+            BenchmarkCollector.ExportToCSV(filename);
+            UnityEngine.Debug.Log("Finished!");
+            _isRunning = false;
+        }
+
+        public async void RunExperiment()
+        {
+            if (_isRunning)
+            {
+                UnityEngine.Debug.Log("Experiment is already running..");
+                return;
+            }
+
+            _isRunning = true;
+            BenchmarkCollector.BeginRun();
+
+            UnityEngine.Debug.Log("Starting POST requests workload..");
+            UnityEngine.Debug.Log("Running Post skill update..");
+            await RunRequestsAsync
+                (
+                    TestRequestsAmount,
+                    async requestNumber =>
+                    {
+                        await UpdatePlayerSkillAsync(playerId: UnityEngine.Random.Range(PlayerRange.x, PlayerRange.y + 1), skillId: UnityEngine.Random.Range(SkillRange.x, SkillRange.y + 1), xpGained: UnityEngine.Random.Range(0, 100), requestNumber: requestNumber);
+                    }
+                );
+
+            UnityEngine.Debug.Log("Starting GET requests workload..");
+            UnityEngine.Debug.Log("Running get player skills..");
+
+            await RunRequestsAsync
+                (
+                    TestRequestsAmount / 2,
+                    async requestNumber =>
+                    {
+                        await GetPlayerSkillsAsync(playerId: UnityEngine.Random.Range(PlayerRange.x, PlayerRange.y + 1), requestNumber: requestNumber);
+                    }
+                );
+
+            UnityEngine.Debug.Log("Running get player skill..");
+            await RunRequestsAsync
+                (
+                    TestRequestsAmount / 2,
+                    async requestNumber =>
+                    {
+                        await GetPlayerSkillAsync(playerId: UnityEngine.Random.Range(PlayerRange.x, PlayerRange.y + 1), skillId: UnityEngine.Random.Range(SkillRange.x, SkillRange.y + 1), requestNumber: requestNumber);
+                    }
+                );
+
+            UnityEngine.Debug.Log("POST workload complete.. exporting..");
+            string filename = $"ExperimentPerformanceData.csv";
             BenchmarkCollector.ExportToCSV(filename);
             UnityEngine.Debug.Log("Finished!");
             _isRunning = false;

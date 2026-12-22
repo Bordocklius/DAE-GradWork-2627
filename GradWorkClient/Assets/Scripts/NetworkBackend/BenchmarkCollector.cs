@@ -11,9 +11,23 @@ namespace GradWork.NetworkBackend
     public class BenchmarkCollector : MonoBehaviour
     {
         private readonly List<RequestMeasurement> _measurements = new();
+        private string _currentRunId;
+        private int _runNumber = 0;
+
+        public void BeginRun(bool isWarmup = false)
+        {
+            _measurements.Clear();
+            _currentRunId = Guid.NewGuid().ToString("N");
+
+            if (isWarmup)
+                return;
+            _runNumber++;
+        }
 
         public void AddMeasurement(RequestMeasurement measurement)
         {
+            measurement.RunId = _currentRunId;
+            measurement.RunNumber = _runNumber.ToString();
             _measurements.Add(measurement);
         }
 
@@ -25,52 +39,59 @@ namespace GradWork.NetworkBackend
                 return;
             }
 
-            // Get all database timing names used in this run.
             var dbMetrics = _measurements
                 .SelectMany(m => m.DatabaseTimingsMs.Keys)
                 .Distinct()
                 .OrderBy(k => k)
                 .ToList();
 
-            StringBuilder csv = new();
-
-            // Header
             List<string> headers = new()
-            {
-                "API",
-                "Endpoint",
-                "Method",
-                "RequestNumber",
-                "StatusCode",
-                "Success",
-                "EndToEndMs",
-                "APIProcessingMs",
-                "ResponseReadMs",
-                "DeserializationMs",
-                "ResponseBytes"
-            };
+    {
+        "RunId",
+        "RunNumber",
+        "API",
+        "Endpoint",
+        "Method",
+        "RequestNumber",
+        "StatusCode",
+        "Success",
+        "EndToEndMs",
+        "APIProcessingMs",
+        "ResponseReadMs",
+        "DeserializationMs",
+        "ResponseBytes"
+    };
 
             headers.AddRange(dbMetrics.Select(k => $"{k}Ms"));
 
-            csv.AppendLine(string.Join(",", headers.Select(EscapeCsv)));
+            string path = Path.Combine(Application.persistentDataPath, fileName);
+            bool writeHeader = !File.Exists(path) || new FileInfo(path).Length == 0;
 
-            // Rows
+            StringBuilder csv = new();
+
+            if (writeHeader)
+            {
+                csv.AppendLine(string.Join(",", headers.Select(EscapeCsv)));
+            }
+
             foreach (RequestMeasurement m in _measurements)
             {
                 List<string> row = new()
-            {                
-                EscapeCsv(m.API),
-                EscapeCsv(m.Endpoint),
-                EscapeCsv(m.Method),
-                m.RequestNumber.ToString(),
-                m.StatusCode.ToString(),
-                m.Success.ToString().ToLowerInvariant(),
-                Format(m.EndToEndMs),
-                FormatNullable(m.APIProcessingMs),
-                FormatNullable(m.ResponseReadMs),
-                FormatNullable(m.DeserializationMs),
-                m.ResponseBytes.ToString()
-            };
+        {
+            EscapeCsv(m.RunId),
+            EscapeCsv(m.RunNumber),
+            EscapeCsv(m.API),
+            EscapeCsv(m.Endpoint),
+            EscapeCsv(m.Method),
+            m.RequestNumber.ToString(),
+            m.StatusCode.ToString(),
+            m.Success.ToString().ToLowerInvariant(),
+            Format(m.EndToEndMs),
+            FormatNullable(m.APIProcessingMs),
+            FormatNullable(m.ResponseReadMs),
+            FormatNullable(m.DeserializationMs),
+            m.ResponseBytes.ToString()
+        };
 
                 foreach (string metric in dbMetrics)
                 {
@@ -82,12 +103,8 @@ namespace GradWork.NetworkBackend
                 csv.AppendLine(string.Join(",", row));
             }
 
-            string path = Path.Combine(
-                Application.persistentDataPath,
-                fileName
-            );
-
-            File.WriteAllText(path, csv.ToString(), new UTF8Encoding(false));
+            File.AppendAllText(path, csv.ToString(), new UTF8Encoding(false));
+            _measurements.Clear();
 
             Debug.Log($"Benchmark data exported to: {path}");
         }
