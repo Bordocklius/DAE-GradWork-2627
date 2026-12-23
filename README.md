@@ -74,3 +74,9 @@ In the activated environment, you can then run the project via uvicorn:
 # Use --host 0.0.0.0 if you want to enable local network access
 uvicorn main:app 
 ```
+
+## Fastify
+
+```javascript
+npm run dev
+```

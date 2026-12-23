@@ -130,9 +130,13 @@ namespace GradWork.Testing
 
                 Stopwatch readTime = Stopwatch.StartNew();
                 string json = request.downloadHandler.text;
-                playerSkillDTO = JsonConvert.DeserializeObject<PlayerSkillDTO>(json);
                 readTime.Stop();
                 measurement.ResponseReadMs = readTime.Elapsed.TotalMilliseconds;
+
+                Stopwatch deserializeTime = Stopwatch.StartNew();
+                playerSkillDTO = JsonConvert.DeserializeObject<PlayerSkillDTO>(json);
+                deserializeTime.Stop();
+                measurement.DeserializationMs = deserializeTime.Elapsed.TotalMilliseconds;
             }
             
             BenchmarkCollector.AddMeasurement(measurement);
@@ -188,9 +192,13 @@ namespace GradWork.Testing
 
                 Stopwatch readTime = Stopwatch.StartNew();
                 string json = request.downloadHandler.text;
-                playerStatsDTO = JsonConvert.DeserializeObject<PlayerStatsDTO>(json);
                 readTime.Stop();
                 measurement.ResponseReadMs = readTime.Elapsed.TotalMilliseconds;
+                
+                Stopwatch deserializeTime = Stopwatch.StartNew();
+                playerStatsDTO = JsonConvert.DeserializeObject<PlayerStatsDTO>(json);
+                deserializeTime.Stop();
+                measurement.DeserializationMs = deserializeTime.Elapsed.TotalMilliseconds;
             }
 
             BenchmarkCollector.AddMeasurement(measurement);
@@ -246,9 +254,13 @@ namespace GradWork.Testing
 
                 Stopwatch readTime = Stopwatch.StartNew();
                 string json = request.downloadHandler.text;
-                playerSkillDTO = JsonConvert.DeserializeObject<PlayerSkillDTO>(json);
                 readTime.Stop();
                 measurement.ResponseReadMs = readTime.Elapsed.TotalMilliseconds;
+
+                Stopwatch deserializeTime = Stopwatch.StartNew();
+                playerSkillDTO = JsonConvert.DeserializeObject<PlayerSkillDTO>(json);
+                deserializeTime.Stop();
+                measurement.DeserializationMs = deserializeTime.Elapsed.TotalMilliseconds;
             }
 
             BenchmarkCollector.AddMeasurement(measurement);
