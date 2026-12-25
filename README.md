@@ -10,6 +10,7 @@ There are various projects in this repository:
 - A FastAPI API, using sqlalchemy
 - A Fastify API
 - A Unity client which can send requests to these API's via Unity webrequests.
+- A data folder containing experiment output and a python notebook with processed data
 
 ## ASP.NET CORE API & Database
 
