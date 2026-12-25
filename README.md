@@ -77,6 +77,24 @@ uvicorn main:app
 
 ## Fastify
 
+To run this project, you will first need to install all the npm packages from package.json into the project folder using node:
+
+```bash
+npm install
+```
+
+Just like in the ASP/FastAPI projects, change the database connection string in database.js to match your setup:
+
 ```javascript
+const SQLSERVER_CONNECTION_STRING =
+    "Driver={ODBC Driver 18 for SQL Server};" +
+    "Server=LOCALDBINSTANCEHERE;" +
+    "Database=DATABASENAMEHERE;" +
+    "Trusted_Connection=yes;" +
+    "Encrypt=yes;" +
+    "TrustServerCertificate=no;";
+```
+
+```bash
 npm run dev
 ```
