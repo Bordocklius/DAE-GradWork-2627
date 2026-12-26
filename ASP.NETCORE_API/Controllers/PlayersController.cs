@@ -17,7 +17,9 @@ namespace ASP.NETCORE_API.Controllers
         private readonly PlayerSkillsRepository _playerSkillsRepository;
         private readonly PlayerSkillHistoriesRepository _playerSkillHistoriesRepository;
 
-        public PlayersController(PlayersRepository playersRepository, SkillsRepository skillsRepository, PlayerSkillsRepository playerSkillsRepository, PlayerSkillHistoriesRepository playerSkillHistoriesRepository)
+        public PlayersController(PlayersRepository playersRepository, SkillsRepository skillsRepository, 
+            PlayerSkillsRepository playerSkillsRepository, PlayerSkillHistoriesRepository playerSkillHistoriesRepository)
+
         {
             _playersRepository = playersRepository;
             _skillsRepository = skillsRepository;
@@ -28,19 +30,7 @@ namespace ASP.NETCORE_API.Controllers
         [HttpGet("{playerId}/skills")]
         public async Task<ActionResult<PlayerStatsDTO>> GetPlayerSkillsAsync(int playerId)
         {
-            Stopwatch stopwatch = Stopwatch.StartNew();
             Player? player = await HttpContext.MeasureDbAsync("db_player", () => _playersRepository.GetPlayerByIdAsync(playerId));
-
-            //try
-            //{
-            //    player = await _playersRepository.GetPlayerByIdAsync(playerId);
-            //}
-            //finally
-            //{
-            //    stopwatch.Stop();
-
-            //    HttpContext.Items[RequestTimingMiddleware.DbDurationKey] = stopwatch.Elapsed.TotalMilliseconds;
-            //}
 
             if (player == null)
                 return NotFound();
@@ -109,7 +99,8 @@ namespace ASP.NETCORE_API.Controllers
             if (player == null)
                 return NotFound();
 
-            PlayerSkill? playerSkill = await HttpContext.MeasureDbAsync("db_playerSkill", () => _playerSkillsRepository.GetPlayerSkillAsync(playerId, skillId));
+            PlayerSkill? playerSkill = await HttpContext.MeasureDbAsync("db_playerSkill", () => _playerSkillsRepository
+                .GetPlayerSkillAsync(playerId, skillId));
             Skill? skill = await HttpContext.MeasureDbAsync("db_skill", () => _skillsRepository.GetSkillAsync(skillId));
             if (skill == null)
                 return NotFound("This skill does not exist");

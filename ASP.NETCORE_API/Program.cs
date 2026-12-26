@@ -52,7 +52,7 @@ namespace ASP.NETCORE_API
                 opts.RoutePrefix = "";
             });
 
-            app.UseHttpsRedirection();
+            //app.UseHttpsRedirection();
 
             app.UseAuthorization();
 

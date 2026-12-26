@@ -27,7 +27,8 @@ namespace ASP.NETCORE_API.Middleware
                     $"app_dur={stopwatch.Elapsed.TotalMilliseconds.ToString("F3", CultureInfo.InvariantCulture)}"
                 };
 
-                if (context.Items.TryGetValue(RequestTimingExtensions.DatabaseTimingsKey, out var dbValue) && dbValue is List<DatabaseTiming> timings)
+                if (context.Items.TryGetValue(RequestTimingExtensions.DatabaseTimingsKey, out var dbValue)
+                    && dbValue is List<DatabaseTiming> timings)
                 {
                     foreach (DatabaseTiming timing in timings)
                     {
