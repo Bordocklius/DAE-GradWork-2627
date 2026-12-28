@@ -4,10 +4,6 @@ async function requestTiming(fastify) {
 
     fastify.addHook('onRequest', async (request, reply) => {
         request.startTime = process.hrtime.bigint();
-    });
-
-    fastify.addHook('onRequest', async (request, reply) => {
-        request.startTime = process.hrtime.bigint();
         request.dbTimings = [];
     });
 

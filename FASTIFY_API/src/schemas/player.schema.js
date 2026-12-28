@@ -2,6 +2,8 @@ const PlayerSkillSchema = {
     type: 'object',
     additionalProperties: false,
     required: [
+        'playerId',
+        'userName',
         'skillId',
         'skillName',
         'currentLevel',
@@ -12,7 +14,12 @@ const PlayerSkillSchema = {
         playerId: { type: 'integer' },
         userName: { type: 'string' },
         skillId: { type: 'integer' },
-        skillName: { type: 'string' },
+        skillName: {
+            anyOf: [
+                { type: 'string' },
+                { type: 'null' }
+            ]
+        },
         currentLevel: { type: 'integer' },
         currentXP: { type: 'integer' },
         xpForNextLevel: { type: 'integer' }
