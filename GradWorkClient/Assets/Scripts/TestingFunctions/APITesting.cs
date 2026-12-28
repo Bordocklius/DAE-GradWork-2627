@@ -90,7 +90,6 @@ namespace GradWork.Testing
 
             string endpoint = $"/players/{playerId}/skills/{skillId}";
             string url = BaseUrl + endpoint;
-            //string payload = JsonConvert.SerializeObject(xpGained);
             string payload = xpGained.ToString();
             using UnityWebRequest request = UnityWebRequest.Post(url, payload, _jsonAppType);
 
@@ -418,7 +417,9 @@ namespace GradWork.Testing
                     TestRequestsAmount,
                     async requestNumber =>
                     {
-                        await UpdatePlayerSkillAsync(playerId: UnityEngine.Random.Range(PlayerRange.x, PlayerRange.y + 1), skillId: UnityEngine.Random.Range(SkillRange.x, SkillRange.y + 1), xpGained: UnityEngine.Random.Range(0, 100), requestNumber: requestNumber);
+                        await UpdatePlayerSkillAsync(playerId: UnityEngine.Random.Range(PlayerRange.x, PlayerRange.y + 1), 
+                            skillId: UnityEngine.Random.Range(SkillRange.x, SkillRange.y + 1), 
+                            xpGained: UnityEngine.Random.Range(0, 100), requestNumber: requestNumber);
                     }
                 );
 
@@ -430,7 +431,8 @@ namespace GradWork.Testing
                     TestRequestsAmount / 2,
                     async requestNumber =>
                     {
-                        await GetPlayerSkillsAsync(playerId: UnityEngine.Random.Range(PlayerRange.x, PlayerRange.y + 1), requestNumber: requestNumber);
+                        await GetPlayerSkillsAsync(playerId: UnityEngine.Random.Range(PlayerRange.x, PlayerRange.y + 1), 
+                            requestNumber: requestNumber);
                     }
                 );
 
@@ -440,7 +442,9 @@ namespace GradWork.Testing
                     TestRequestsAmount / 2,
                     async requestNumber =>
                     {
-                        await GetPlayerSkillAsync(playerId: UnityEngine.Random.Range(PlayerRange.x, PlayerRange.y + 1), skillId: UnityEngine.Random.Range(SkillRange.x, SkillRange.y + 1), requestNumber: requestNumber);
+                        await GetPlayerSkillAsync(playerId: UnityEngine.Random.Range(PlayerRange.x, PlayerRange.y + 1), 
+                            skillId: UnityEngine.Random.Range(SkillRange.x, SkillRange.y + 1), 
+                            requestNumber: requestNumber);
                     }
                 );
 

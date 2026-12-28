@@ -46,21 +46,21 @@ namespace GradWork.NetworkBackend
                 .ToList();
 
             List<string> headers = new()
-    {
-        "RunId",
-        "RunNumber",
-        "API",
-        "Endpoint",
-        "Method",
-        "RequestNumber",
-        "StatusCode",
-        "Success",
-        "EndToEndMs",
-        "APIProcessingMs",
-        "ResponseReadMs",
-        "DeserializationMs",
-        "ResponseBytes"
-    };
+            {
+                "RunId",
+                "RunNumber",
+                "API",
+                "Endpoint",
+                "Method",
+                "RequestNumber",
+                "StatusCode",
+                "Success",
+                "EndToEndMs",
+                "APIProcessingMs",
+                "ResponseReadMs",
+                "DeserializationMs",
+                "ResponseBytes"
+            };
 
             headers.AddRange(dbMetrics.Select(k => $"{k}Ms"));
 
@@ -77,21 +77,21 @@ namespace GradWork.NetworkBackend
             foreach (RequestMeasurement m in _measurements)
             {
                 List<string> row = new()
-        {
-            EscapeCsv(m.RunId),
-            EscapeCsv(m.RunNumber),
-            EscapeCsv(m.API),
-            EscapeCsv(m.Endpoint),
-            EscapeCsv(m.Method),
-            m.RequestNumber.ToString(),
-            m.StatusCode.ToString(),
-            m.Success.ToString().ToLowerInvariant(),
-            Format(m.EndToEndMs),
-            FormatNullable(m.APIProcessingMs),
-            FormatNullable(m.ResponseReadMs),
-            FormatNullable(m.DeserializationMs),
-            m.ResponseBytes.ToString()
-        };
+                {
+                    EscapeCsv(m.RunId),
+                    EscapeCsv(m.RunNumber),
+                    EscapeCsv(m.API),
+                    EscapeCsv(m.Endpoint),
+                    EscapeCsv(m.Method),
+                    m.RequestNumber.ToString(),
+                    m.StatusCode.ToString(),
+                    m.Success.ToString().ToLowerInvariant(),
+                    Format(m.EndToEndMs),
+                    FormatNullable(m.APIProcessingMs),
+                    FormatNullable(m.ResponseReadMs),
+                    FormatNullable(m.DeserializationMs),
+                    m.ResponseBytes.ToString()
+                };
 
                 foreach (string metric in dbMetrics)
                 {
