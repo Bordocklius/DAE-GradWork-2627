@@ -16,7 +16,7 @@ namespace GradWork.Testing
         public string APINAME = "ASP.NET_CORE";
         public const string GETWORKLOADNAME = "GETWORKLOAD";
         public const string POSTWORKLOADNAME = "POSTWORKLOAD";
-
+        public string FILENAME = $"ExperimentPerformanceData.csv";
         private readonly string _jsonAppType = "application/json";
         public string BaseUrl = "https://localhost:7267/api";
         public BenchmarkCollector BenchmarkCollector;
@@ -449,8 +449,7 @@ namespace GradWork.Testing
                 );
 
             UnityEngine.Debug.Log("POST workload complete.. exporting..");
-            string filename = $"ExperimentPerformanceData.csv";
-            BenchmarkCollector.ExportToCSV(filename);
+            BenchmarkCollector.ExportToCSV(FILENAME);
             UnityEngine.Debug.Log("Finished!");
             _isRunning = false;
         }
